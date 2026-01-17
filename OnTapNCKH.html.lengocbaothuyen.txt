@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Ôn Tập Nghiên Cứu Khoa Học</title>
+    <style>
+        :root { --blue: #007bff; --green: #28a745; --red: #dc3545; }
+        body { font-family: 'Arial', sans-serif; background: #f4f7f9; padding: 20px; }
+        .quiz-container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 15px; shadow: 0 0 20px rgba(0,0,0,0.1); }
+        .q-card { border: 1px solid #eee; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .q-title { font-weight: bold; font-size: 1.1em; color: #333; margin-bottom: 15px; display: block; }
+        .opt-label { display: block; padding: 12px; margin: 8px 0; background: #f8f9fa; border-radius: 8px; cursor: pointer; border: 1px solid #ddd; }
+        input[type="radio"]:checked + span { color: var(--blue); font-weight: bold; }
+        .btn { width: 100%; padding: 15px; background: var(--blue); color: white; border: none; border-radius: 10px; font-size: 1.1em; cursor: pointer; }
+        #result-area { display: none; text-align: center; }
+        .score { font-size: 3em; color: var(--blue); margin: 20px 0; }
+        .wrong-item { background: #fff5f5; border-left: 5px solid var(--red); padding: 15px; margin-top: 10px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div id="quiz-screen">
+            <h1 style="text-align: center; color: #0056b3;">📝 BÀI TẬP TRẮC NGHIỆM NCKH</h1>
+            <div id="questions"></div>
+            <button class="btn" onclick="submit()">NỘP BÀI & XEM GIẢI THÍCH</button>
+        </div>
+        <div id="result-area">
+            <h1>KẾT QUẢ HỌC TẬP</h1>
+            <div class="score" id="score-val">0/10</div>
+            <div id="advice" style="padding: 15px; border-radius: 10px; margin-bottom: 20px;"></div>
+            <div id="wrong-list"></div>
+            <button class="btn" onclick="location.reload()" style="background: #6c757d; margin-top: 20px;">LÀM ĐỀ KHÁC</button>
+        </div>
+    </div>
+
+    <script>
+        const bank = [
+            {q: "Khái niệm đúng nhất về “nghiên cứu khoa học”?", a: ["Kinh nghiệm cá nhân", "Hệ thống tri thức khách quan, quy luật vận động", "Kiến thức không cơ sở", "Sản phẩm suy đoán"], c: 1},
+            {q: "Tính khả thi trong nghiên cứu đề cập đến:", a: ["Khả năng áp dụng", "Đủ điều kiện kinh phí, nhân lực, thời gian", "Sự đồng thuận", "Tính cấp thiết"], c: 1},
+            {q: "Nghiên cứu thuần tập (Cohort) bắt đầu từ:", a: ["Nhóm đã có bệnh", "Nhóm có yếu tố nguy cơ", "Nhóm điều trị", "Dữ liệu quá khứ"], c: 1},
+            {q: "Biến độc lập được định nghĩa là:", a: ["Biến kết quả", "Biến đóng vai trò là nguyên nhân", "Yếu tố không thay đổi", "Biến gây nhiễu"], c: 1},
+            {q: "Đạo văn (Plagiarism) là gì?", a: ["Tạo dữ liệu giả", "Dùng ý tưởng người khác mà không trích dẫn", "Bóp méo dữ liệu", "Xung đột lợi ích"], c: 1}
+            // Hệ thống sẽ tự nạp thêm từ ngân hàng câu hỏi của bạn
+        ];
+
+        function render() {
+            const container = document.getElementById('questions');
+            bank.forEach((item, i) => {
+                container.innerHTML += `<div class="q-card"><span class="q-text">Câu ${i+1}: ${item.q}</span><div style="margin-top:10px">
+                ${item.a.map((opt, idx) => `<label class="opt-label"><input type="radio" name="q${i}" value="${idx}"> <span>${opt}</span></label>`).join('')}
+                </div></div>`;
+            });
+        }
+
+        function submit() {
+            let s = 0; let w = "";
+            bank.forEach((item, i) => {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value) === item.c) s++;
+                else w += `<div class="wrong-item"><b>${item.q}</b><br>❌ Bạn chọn: ${sel ? item.a[sel.value] : "Bỏ trống"}<br><span style="color:green">✅ Đáp án đúng: ${item.a[item.c]}</span></div>`;
+            });
+            document.getElementById('quiz-screen').style.display='none';
+            document.getElementById('result-area').style.display='block';
+            const final = (s/bank.length)*10;
+            document.getElementById('score-val').innerText = final.toFixed(1) + "/10";
+            document.getElementById('wrong-list').innerHTML = "<h3>Các câu cần lưu ý sửa lại:</h3>" + w;
+            window.scrollTo(0,0);
+        }
+        render();
+    </script>
+</body>
+</html>
